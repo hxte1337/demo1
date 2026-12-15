@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>BestNFTbot — демо міні-додатка</title>
+<meta name="claude:search" content="Клікабельне демо Telegram міні-додатка для продажу NFT-подарунків. Є каталог, оплата зірками або карткою, розділ «Мої подарунки» та адмін-панель з кнопкою «+». Жовто-чорний дизайн у мобільному вигляді.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0d0d;--panel:#1a1a17;--line:#2e2c24;--text:#f6f3e8;--muted:#9a9686;--yellow:#ffd21f;--yellow2:#ff9f0a;--ok:#4cd27a;--bad:#ff5d5d;--ink:#111;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0d0d}}
+:root[data-theme="dark"]{--bg:#0d0d0d}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Manrope,system-ui,sans-serif;font-weight:500;display:flex;justify-content:center}
+.app{width:100%;max-width:480px;min-height:100vh;padding:14px 14px 96px;position:relative}
+h1,h2,.logo,.price{font-family:Unbounded,Manrope,system-ui,sans-serif}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.logo{font-weight:800;font-size:17px;color:var(--yellow);margin-right:auto}
+.bal{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 12px;font-weight:700;font-size:14px}
+.btn{border:0;border-radius:14px;padding:10px 14px;font:700 14px Manrope,system-ui,sans-serif;background:var(--yellow);color:var(--ink);cursor:pointer}
+.btn.ghost{background:var(--panel);color:var(--text);border:1px solid var(--line)}
+.btn.ok{background:var(--ok)}.btn.bad{background:var(--bad)}
+.btn:focus-visible,.tab:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.banner{border-radius:22px;padding:20px;background:linear-gradient(135deg,var(--yellow) 0%,var(--yellow2) 100%);color:var(--ink);position:relative;overflow:hidden;min-height:150px}
+.banner h2{margin:0 0 6px;font-size:24px;line-height:1.1;font-weight:800}
+.banner p{margin:0 0 14px;font-weight:700;max-width:60%}
+.banner .btn{background:var(--ink);color:var(--yellow)}
+.banner .big{position:absolute;right:-6px;bottom:-14px;font-size:104px;transform:rotate(-10deg)}
+.live{display:flex;gap:8px;overflow-x:auto;margin:14px 0 6px;padding-bottom:4px}
+.chip{flex:0 0 auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 12px;font-size:13px;white-space:nowrap}
+.chip b{color:var(--yellow)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px}
+.sec{font-size:20px;margin:18px 0 10px;font-weight:800}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;overflow:hidden;cursor:pointer;text-align:left;color:inherit;padding:0;font:inherit}
+.card:focus-visible{outline:2px solid var(--yellow)}
+.art{height:110px;display:flex;align-items:center;justify-content:center;font-size:56px;background:radial-gradient(circle at 50% 40%,#3a3210,#15140f)}
+.meta{padding:10px 12px 12px}
+.name{font-weight:700;font-size:15px}
+.price{font-size:13px;color:var(--yellow);margin-top:4px}
+.sub{color:var(--muted);font-size:12px;margin-top:2px}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));width:calc(100% - 28px);max-width:452px;background:#16150f;border:1px solid var(--line);border-radius:22px;display:flex;padding:6px}
+.tab{flex:1;border:0;background:none;color:var(--muted);font:700 13px Manrope,system-ui,sans-serif;padding:10px 4px;border-radius:16px;cursor:pointer}
+.tab.on{background:var(--yellow);color:var(--ink)}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.sheet-bg.open{display:flex}
+.sheet{width:100%;max-width:480px;background:var(--panel);border-radius:26px 26px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom,0px));border:1px solid var(--line)}
+.sheet h2{margin:0 0 4px;font-size:18px}
+.pay{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.pay button{padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:700 14px Manrope,system-ui,sans-serif;cursor:pointer}
+.pay button.on{border-color:var(--yellow);color:var(--yellow)}
+.rek{background:var(--bg);border:1px dashed var(--line);border-radius:14px;padding:12px;margin-bottom:14px;font-size:14px;line-height:1.5}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:8px}
+.status{font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;background:#33300f;color:var(--yellow)}
+.status.ok{background:#12301e;color:var(--ok)}.status.bad{background:#3a1717;color:var(--bad)}
+.empty{color:var(--muted);text-align:center;padding:28px 10px}
+input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--text);font:500 15px Manrope,system-ui,sans-serif;margin-bottom:8px}
+.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--yellow);color:var(--ink);padding:10px 16px;border-radius:999px;font-weight:700;z-index:30;opacity:0;pointer-events:none;transition:opacity .25s}
+.toast.show{opacity:1}
+.hint{font-size:12px;color:var(--muted);margin:10px 0 0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="logo">BestNFTbot</div>
+    <div class="bal">⭐ <span id="bal">0</span></div>
+    <button class="btn" id="topup">Поповнити</button>
+  </div>
+  <main id="view"></main>
+</div>
+
+<nav>
+  <button class="tab on" data-t="shop">Каталог</button>
+  <button class="tab" data-t="mine">Мої</button>
+  <button class="tab" data-t="rev">Відгуки</button>
+  <button class="tab" data-t="admin">Адмін</button>
+</nav>
+
+<div class="sheet-bg" id="bg"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+var gifts=[
+{id:1,n:"Плюшевий ведмідь",s:50,u:95,e:"🧸"},
+{id:2,n:"Золота троянда",s:100,u:190,e:"🌹"},
+{id:3,n:"Святковий торт",s:150,u:285,e:"🎂"},
+{id:4,n:"Ракета",s:250,u:475,e:"🚀"},
+{id:5,n:"Діамант",s:500,u:950,e:"💎"},
+{id:6,n:"Кубок",s:800,u:1520,e:"🏆"}
+];
+var orders=[],tab="shop",pay="stars",nextId=7,oid=1;
+var view=document.getElementById("view"),sheet=document.getElementById("sheet"),bg=document.getElementById("bg");
+
+function toast(t){var el=document.getElementById("toast");el.textContent=t;el.classList.add("show");setTimeout(function(){el.classList.remove("show")},1800)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function stText(s){return s==="wait"?"Очікує підтвердження":s==="ok"?"Підтверджено":"Відхилено"}
+function stCls(s){return s==="ok"?"status ok":s==="no"?"status bad":"status"}
+
+function render(){
+  var h="";
+  if(tab==="shop"){
+    h+='<div class="banner"><h2>Подарунки під ваш бюджет</h2><p>Ціна не нижче флору. Видача подарунком.</p><button class="btn" id="b1">Обрати подарунок</button><div class="big">🎁</div></div>';
+    h+='<div class="live"><div class="chip"><span class="dot"></span>Live</div><div class="chip">@anna купила 🧸 <b>50 ⭐</b></div><div class="chip">@max купив 🚀 <b>250 ⭐</b></div><div class="chip">@olga купила 🌹 <b>100 ⭐</b></div></div>';
+    h+='<div class="sec">Каталог</div><div class="grid">';
+    gifts.forEach(function(g){h+='<button class="card" data-g="'+g.id+'"><div class="art">'+g.e+'</div><div class="meta"><div class="name">'+esc(g.n)+'</div><div class="price">'+g.s+' ⭐</div><div class="sub">або '+g.u+' грн</div></div></button>'});
+    h+='</div>';
+  }
+  if(tab==="mine"){
+    h+='<div class="sec">Мої замовлення</div>';
+    if(!orders.length)h+='<div class="empty">Замовлень ще немає. Оберіть подарунок у каталозі.</div>';
+    orders.slice().reverse().forEach(function(o){h+='<div class="row"><div><div class="name">'+o.e+' '+esc(o.n)+'</div><div class="sub">'+o.sum+' · '+(o.pay==="stars"?"зірки":"картка")+'</div></div><span class="'+stCls(o.st)+'">'+stText(o.st)+'</span></div>'});
+    h+='<p class="hint">Статус оновлюється тут одразу після рішення адміна, без перезавантаження.</p>';
+  }
+  if(tab==="rev"){
+    h+='<div class="sec">Відгуки</div>';
+    ["@anna: Усе прийшло за 10 хвилин, дякую!","@max: Підібрали подарунок під бюджет.","@olga: Ціна чесна, видача швидка."].forEach(function(t){h+='<div class="row"><div>'+esc(t)+'</div></div>'});
+    h+='<button class="btn ghost" id="rv">Відкрити канал із відгуками</button>';
+  }
+  if(tab==="admin"){
+    h+='<div class="sec">Адмін-панель</div>';
+    h+='<div class="row"><div><div class="name">Додати подарунок</div><div class="sub">Фото, назва та ціна</div></div><button class="btn" id="plus" aria-label="Додати подарунок">＋</button></div>';
+    h+='<div class="sec">Запити на оплату</div>';
+    var w=orders.filter(function(o){return o.st==="wait"});
+    if(!w.length)h+='<div class="empty">Нових запитів немає. Зробіть замовлення в каталозі.</div>';
+    w.forEach(function(o){h+='<div class="row"><div><div class="name">'+o.e+' '+esc(o.n)+'</div><div class="sub">'+o.sum+' · @'+esc(o.user)+'</div></div><div style="display:flex;gap:6px"><button class="btn ok" data-ok="'+o.id+'">Так</button><button class="btn bad" data-no="'+o.id+'">Ні</button></div></div>'});
+    h+='<div class="sec">Подарунки в каталозі</div>';
+    gifts.forEach(function(g){h+='<div class="row"><div class="name">'+g.e+' '+esc(g.n)+'</div><button class="btn ghost" data-del="'+g.id+'">Видалити</button></div>'});
+  }
+  view.innerHTML=h;
+  document.querySelectorAll(".tab").forEach(function(b){b.classList.toggle("on",b.dataset.t===tab)});
+}
+
+function openSheet(html){sheet.innerHTML=html;bg.classList.add("open")}
+function closeSheet(){bg.classList.remove("open")}
+
+function buy(id){
+  var g=gifts.filter(function(x){return x.id===id})[0];if(!g)return;
+  pay="stars";
+  function draw(){
+    var sum=pay==="stars"?g.s+" ⭐":g.u+" грн";
+    var h='<h2>'+g.e+' '+esc(g.n)+'</h2><div class="sub">До сплати: '+sum+'</div>';
+    h+='<div class="pay"><button data-p="stars" class="'+(pay==="stars"?"on":"")+'">Зірки</button><button data-p="card" class="'+(pay==="card"?"on":"")+'">Картка</button></div>';
+    if(pay==="card")h+='<div class="rek">Отримувач: Ім’я Прізвище<br>Картка: 0000 0000 0000 0000<br>Сума: '+g.u+' грн</div>';
+    else h+='<div class="rek">Оплата зірками через Telegram. Після підтвердження подарунок надійде вам.</div>';
+    h+='<button class="btn" style="width:100%" id="paid">Я оплатив</button>';
+    openSheet(h);
+    sheet.querySelectorAll("[data-p]").forEach(function(b){b.onclick=function(){pay=b.dataset.p;draw()}});
+    document.getElementById("paid").onclick=function(){
+      orders.push({id:oid++,n:g.n,e:g.e,sum:sum,pay:pay,st:"wait",user:"demo_user"});
+      closeSheet();tab="mine";render();toast("Запит надіслано адміну");
+    };
+  }
+  draw();
+}
+
+function addForm(){
+  openSheet('<h2>Новий подарунок</h2><div class="sub">Він одразу з’явиться в каталозі</div><div style="height:12px"></div><input id="fn" placeholder="Назва"><input id="fs" type="number" inputmode="numeric" placeholder="Ціна в зірках"><input id="fu" type="number" inputmode="numeric" placeholder="Ціна в гривнях"><input id="fe" placeholder="Емодзі, наприклад 🎁" maxlength="4"><button class="btn" style="width:100%" id="sv">Додати в каталог</button>');
+  document.getElementById("sv").onclick=function(){
+    var n=document.getElementById("fn").value.trim(),s=+document.getElementById("fs").value,u=+document.getElementById("fu").value,e=document.getElementById("fe").value.trim()||"🎁";
+    if(!n||!s||!u){toast("Заповніть назву та обидві ціни");return}
+    gifts.push({id:nextId++,n:n,s:s,u:u,e:e});closeSheet();render();toast("Подарунок додано");
+  };
+}
+
+document.addEventListener("click",function(ev){
+  var t=ev.target.closest("button");if(!t)return;
+  if(t.dataset.t){tab=t.dataset.t;render();window.scrollTo(0,0);return}
+  if(t.dataset.g){buy(+t.dataset.g);return}
+  if(t.dataset.ok){orders.forEach(function(o){if(o.id==+t.dataset.ok)o.st="ok"});render();toast("Підтверджено");return}
+  if(t.dataset.no){orders.forEach(function(o){if(o.id==+t.dataset.no)o.st="no"});render();toast("Відхилено");return}
+  if(t.dataset.del){gifts=gifts.filter(function(g){return g.id!=+t.dataset.del});render();return}
+  if(t.id==="plus"){addForm();return}
+  if(t.id==="b1"){document.querySelector(".card").scrollIntoView({behavior:"smooth"});return}
+  if(t.id==="topup"){toast("У демо поповнення вимкнено");return}
+  if(t.id==="rv"){toast("Тут буде посилання на канал");return}
+});
+bg.addEventListener("click",function(e){if(e.target===bg)closeSheet()});
+render();
+</script>
+</body>
+</html>
